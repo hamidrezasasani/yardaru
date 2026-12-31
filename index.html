@@ -1,42 +1,116 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#167c68"><meta name="description" content="مدیریت و ثبت تاریخچه مصرف داروها">
-  <title>یار دارو | ثبت مصرف دارو</title><link rel="stylesheet" href="style.css"><link rel="manifest" href="manifest.json">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#167c68">
+  <meta name="description" content="مدیریت و ثبت تاریخچه مصرف داروها">
+  <title>یار دارو | ثبت مصرف دارو</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
 </head>
 <body>
   <main class="container">
-    <header class="page-header"><div><p class="eyebrow">برنامه مصرف دارو</p><h1 id="jalali-date">---</h1></div><button id="open-settings" class="settings-btn" type="button" aria-label="تنظیمات">⚙ تنظیمات</button></header>
-    <nav class="day-nav" aria-label="انتخاب روز"><button id="prev-day" type="button">روز قبل ←</button><span id="day-label">امروز</span><button id="next-day" type="button">→ روز بعد</button></nav>
-    <section class="summary" aria-live="polite"><strong id="progress-text">۰ از ۰ مصرف شده</strong><div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div></section>
-    <section class="meals-container" aria-label="برنامه داروها">
-      <section class="meal-card"><h2>☀️ صبح</h2><div class="pill-list" id="list-morning"></div></section>
-      <section class="meal-card"><h2>🌤 ظهر</h2><div class="pill-list" id="list-noon"></div></section>
-      <section class="meal-card"><h2>🌙 شب</h2><div class="pill-list" id="list-evening"></div></section>
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">برنامه مصرف دارو</p>
+        <h1 id="jalali-date">---</h1>
+      </div>
+      <button id="open-settings" class="settings-btn" type="button" aria-label="تنظیمات">⚙ تنظیمات</button>
+    </header>
+
+    <nav class="day-nav" aria-label="انتخاب روز">
+      <button id="prev-day" type="button">روز قبل ←</button>
+      <span id="day-label">امروز</span>
+      <button id="next-day" type="button">→ روز بعد</button>
+    </nav>
+
+    <section class="summary" aria-live="polite">
+      <strong id="progress-text">۰ از ۰ مصرف شده</strong>
+      <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
     </section>
+
+    <section class="meals-container" aria-label="برنامه داروها">
+      <section class="meal-card">
+        <h2>☀️ صبح</h2>
+        <div class="pill-list" id="list-morning"></div>
+      </section>
+      <section class="meal-card">
+        <h2>🌤 ظهر</h2>
+        <div class="pill-list" id="list-noon"></div>
+      </section>
+      <section class="meal-card">
+        <h2>🌙 شب</h2>
+        <div class="pill-list" id="list-evening"></div>
+      </section>
+    </section>
+
     <p class="disclaimer">این برنامه برای ثبت مصرف دارو است و جایگزین نسخه یا توصیه پزشک نیست. مقدار و زمان مصرف را مطابق دستور پزشک یا داروساز وارد کنید.</p>
   </main>
 
+  <!-- Settings Modal -->
   <div id="settings-modal" class="modal" hidden>
     <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-      <header class="panel-header"><h2 id="settings-title">تنظیمات داروها</h2><button id="close-settings" class="icon-btn" type="button" aria-label="بستن">✕</button></header>
+      <header class="panel-header">
+        <h2 id="settings-title">تنظیمات داروها</h2>
+        <button id="close-settings" class="icon-btn" type="button" aria-label="بستن">✕</button>
+      </header>
+
       <button id="open-add" class="btn-primary" type="button">＋ ثبت داروی جدید</button>
+
+      <div class="settings-section">
+        <h3>پشتیبان‌گیری</h3>
+        <div class="backup-actions">
+          <button id="btn-backup-manual" class="btn-secondary" type="button">دانلود پشتیبان دستی</button>
+          <button id="btn-restore" class="btn-secondary" type="button">بازیابی از فایل</button>
+          <input type="file" id="restore-file" accept=".json,application/json" hidden>
+        </div>
+        <div class="backup-actions" style="margin-top:8px">
+          <button id="btn-choose-folder" class="btn-secondary" type="button">انتخاب پوشه پشتیبان خودکار</button>
+        </div>
+        <p id="backup-status" class="backup-status"></p>
+        <p class="hint">پشتیبان خودکار هفتگی فقط یک نسخه نگه می‌دارد و فایل قبلی را جایگزین می‌کند. اطلاعات اصلی در حافظه مرورگر ذخیره می‌شود و با به‌روزرسانی برنامه حفظ می‌ماند.</p>
+      </div>
+
+      <div class="settings-section">
+        <h3>یادآور و اعلان</h3>
+        <button id="btn-enable-notif" class="btn-secondary" type="button">فعال‌سازی اعلان‌های گوشی</button>
+        <p id="notif-status" class="backup-status"></p>
+        <p class="hint">با فعال‌سازی، وقتی برنامه باز است برای داروهای مصرف‌نشده امروز یادآور نمایش داده می‌شود.</p>
+      </div>
+
       <div id="settings-list" class="settings-list"></div>
     </section>
   </div>
 
+  <!-- Pill Form Modal -->
   <div id="pill-modal" class="modal" hidden>
     <form class="modal-content" id="pill-form" role="dialog" aria-modal="true" aria-labelledby="modal-title">
       <h2 id="modal-title">ثبت دارو</h2>
-      <label for="pill-name">نام دارو</label><input type="text" id="pill-name" maxlength="100" required placeholder="مثلاً ویتامین D">
-      <label for="pill-time">زمان مصرف</label><select id="pill-time"><option value="morning">صبح</option><option value="noon">ظهر</option><option value="evening">شب</option></select>
-      <label for="pill-note">توضیحات (اختیاری)</label><input type="text" id="pill-note" maxlength="160" placeholder="مثلاً بعد از غذا">
-      <label for="pill-end">تاریخ پایان مصرف (شمسی)</label><input type="text" id="pill-end" inputmode="numeric" placeholder="مثلاً ۱۴۰۵/۰۲/۲۰"><small>از روزی که وارد می‌کنید، دارو در صفحه اصلی نمایش داده نمی‌شود. خالی بگذارید اگر پایان مشخصی ندارد.</small>
-      <label for="pill-image">تصویر دارو (اختیاری)</label><input type="file" id="pill-image" accept="image/png,image/jpeg,image/webp">
+      <label for="pill-name">نام دارو</label>
+      <input type="text" id="pill-name" maxlength="100" required placeholder="مثلاً ویتامین D">
+      <label for="pill-time">زمان مصرف</label>
+      <select id="pill-time">
+        <option value="morning">صبح</option>
+        <option value="noon">ظهر</option>
+        <option value="evening">شب</option>
+      </select>
+      <label for="pill-note">توضیحات (اختیاری)</label>
+      <input type="text" id="pill-note" maxlength="160" placeholder="مثلاً بعد از غذا">
+      <label for="pill-end">تاریخ پایان مصرف (شمسی)</label>
+      <input type="text" id="pill-end" inputmode="numeric" placeholder="مثلاً ۱۴۰۵/۰۲/۲۰">
+      <small>از روزی که وارد می‌کنید، دارو در صفحه اصلی نمایش داده نمی‌شود. خالی بگذارید اگر پایان مشخصی ندارد.</small>
+      <label for="pill-image">تصویر دارو (اختیاری)</label>
+      <input type="file" id="pill-image" accept="image/png,image/jpeg,image/webp">
       <p class="form-error" id="form-error" role="alert"></p>
-      <div class="modal-actions"><button class="btn-success" type="submit">ذخیره</button><button id="close-pill" class="btn-danger" type="button">انصراف</button></div>
+      <div class="modal-actions">
+        <button class="btn-success" type="submit">ذخیره</button>
+        <button id="close-pill" class="btn-danger" type="button">انصراف</button>
+      </div>
     </form>
   </div>
+
   <script src="script.js" defer></script>
-</body></html>
+</body>
+</html>
