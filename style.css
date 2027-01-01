@@ -153,13 +153,7 @@ body {
 }
 
 .pill-item.history {
-  opacity: .85;
-  cursor: default;
-}
-
-.pill-item.history .pill-thumb {
-  cursor: default;
-  pointer-events: none;
+  opacity: .9;
 }
 
 .pill-thumb-wrap {

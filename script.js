@@ -171,13 +171,12 @@
       img.alt = p.name;
       img.onerror = () => { img.src = fallbackImage; };
 
-      if (!past) {
-        img.addEventListener('click', e => {
-          e.stopPropagation();
-          toggleTaken(p.id);
-        });
-        img.title = taken ? 'لغو ثبت مصرف' : 'ثبت مصرف با کلیک';
-      }
+      img.addEventListener('click', e => {
+        e.stopPropagation();
+        toggleTaken(p.id);
+      });
+      img.title = taken ? 'لغو ثبت مصرف' : 'ثبت مصرف با کلیک';
+      img.style.cursor = 'pointer';
 
       wrap.append(img);
 
@@ -234,7 +233,7 @@
     if (key === todayKey) {
       $('day-label').textContent = 'امروز';
     } else if (key < todayKey) {
-      $('day-label').textContent = 'تاریخچه (غیرقابل تغییر)';
+      $('day-label').textContent = 'تاریخچه مصرف';
     } else {
       $('day-label').textContent = 'روز آینده';
     }
@@ -243,10 +242,21 @@
 
   function toggleTaken(id) {
     const key = dateKey(selectedDate);
-    // تاریخچه روزهای گذشته قابل تغییر نیست
+    const pill = pills.find(p => p.id === id);
+    if (!pill) return;
+
+    // برای روزهای گذشته قبل از تغییر اخطار بده
     if (isPastDay(key)) {
-      return;
+      const taken = isTaken(pill, key);
+      const action = taken ? 'لغو ثبت مصرف' : 'ثبت مصرف';
+      const jalali = toJalaliKey(key);
+      const ok = confirm(
+        `این تاریخ مربوط به گذشته است (${jalali}).\n` +
+        `آیا از «${action}» داروی «${pill.name}» مطمئن هستید؟`
+      );
+      if (!ok) return;
     }
+
     pills = pills.map(p => {
       if (p.id !== id) return p;
       const times = { ...p.takenTimes };
