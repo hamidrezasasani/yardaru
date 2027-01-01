@@ -1,5 +1,15 @@
-const CACHE_NAME = 'yardaru-cache-v4';
-const ASSETS = ['./', './index.html', './style.css', './script.js', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'yardaru-cache-v5';
+const ASSETS = [
+  './',
+  './index.html',
+  './style.css',
+  './script.js',
+  './manifest.json',
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png'
+];
 
 self.addEventListener('install', event =>
   event.waitUntil(
